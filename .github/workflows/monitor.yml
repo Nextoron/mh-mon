@@ -1,9 +1,12 @@
+
 name: Monitor Mile High Page
 
 on:
-  schedule:
-    - cron: "*/30 * * * *"  # every 30 minutes
   workflow_dispatch:
+
+concurrency:
+  group: mile-high-monitor
+  cancel-in-progress: false
 
 jobs:
   run:
