@@ -4,6 +4,9 @@ name: Monitor Mile High Page
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: mile-high-monitor
   cancel-in-progress: false
@@ -11,12 +14,16 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -32,6 +39,11 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add state.txt || true
-          git commit -m "Update state" || true
-          git push || true
+          git add state.txt
+
+          if git diff --cached --quiet; then
+            echo "No state changes to save."
+          else
+            git commit -m "Update state"
+            git push
+          fi
